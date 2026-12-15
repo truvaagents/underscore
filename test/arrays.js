@@ -213,6 +213,32 @@
     assert.strictEqual(_.unique, _.uniq, 'is an alias for uniq');
   });
 
+  QUnit.test('sorted uniq with NaN', function(assert) {
+    var list = [1, 1, 2, NaN, NaN, NaN];
+    assert.deepEqual(_.uniq(list, true), _.uniq(list), 'deduplicates adjacent NaN values like unsorted uniq');
+  });
+
+  QUnit.test('sorted uniq with an iteratee returning NaN', function(assert) {
+    var list = [{score: 1}, {score: NaN}, {score: NaN}];
+    var iterator = function(item) { return item.score; };
+    var result = _.uniq(list, true, iterator);
+    assert.deepEqual(result, _.uniq(list, false, iterator), 'deduplicates adjacent NaN iteratee results like unsorted uniq');
+    assert.strictEqual(result.length, 2, 'keeps only one value with a NaN score');
+    assert.strictEqual(result[1], list[1], 'keeps the original object for the first NaN score');
+  });
+
+  QUnit.test('sorted uniq with objects and signed zero', function(assert) {
+    var a = {}, b = {};
+    var result = _.uniq([a, a, b, b], true);
+    assert.strictEqual(result.length, 2, 'deduplicates objects by identity, not structure');
+    assert.strictEqual(result[0], a, 'keeps the first object');
+    assert.strictEqual(result[1], b, 'keeps the distinct object');
+
+    result = _.uniq([-0, 0], true);
+    assert.strictEqual(result.length, 1, 'treats -0 and +0 as duplicates');
+    assert.strictEqual(1 / result[0], -Infinity, 'keeps the sign of the first zero');
+  });
+
   QUnit.test('intersection', function(assert) {
     var stooges = ['moe', 'curly', 'larry'], leaders = ['moe', 'groucho'];
     assert.deepEqual(_.intersection(stooges, leaders), ['moe'], 'can find the set intersection of two arrays');
